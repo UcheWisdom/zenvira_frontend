@@ -24,7 +24,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user) router.replace('/auth/login');
-    if (!loading && user?.role === 'ADMIN') router.replace('/admin/dashboard');
+    if (!loading && user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)) router.replace('/admin/dashboard');
   }, [user, loading, router]);
 
   if (loading || !user) {

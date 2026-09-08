@@ -55,7 +55,7 @@ function VerifyOtpContent() {
       setAccessToken(data.accessToken);
       localStorage.setItem('refreshToken', data.refreshToken);
       await refreshUser();
-      router.push(data.user?.role === 'ADMIN' ? '/admin/dashboard' : '/user/dashboard');
+      router.push(['ADMIN', 'SUPER_ADMIN'].includes(data.user?.role) ? '/admin/dashboard' : '/user/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.message ?? 'Verification failed');
     } finally {

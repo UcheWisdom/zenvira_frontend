@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationBell } from '@/components/shared/NotificationBell';
-import { LayoutDashboard, BedDouble, CalendarDays, CalendarRange, Users, Settings, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, BedDouble, CalendarDays, CalendarRange, Users, ShieldCheck, FileBarChart, LogOut, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 const NAV = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -16,14 +17,20 @@ const NAV = [
   { href: '/admin/guests', label: 'Guests', icon: Users },
 ];
 
+const SUPER_ADMIN_NAV = [
+  { href: '/admin/administrators', label: 'Administrators', icon: ShieldCheck },
+  { href: '/admin/reports', label: 'Reports', icon: FileBarChart },
+];
+
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   useEffect(() => {
     if (!loading && !user) router.replace('/auth/login');
-    if (!loading && user?.role !== 'ADMIN') router.replace('/user/dashboard');
+    if (!loading && user && !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) router.replace('/user/dashboard');
   }, [user, loading, router]);
 
   if (loading || !user) {
@@ -39,7 +46,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       <div className="px-6 py-5 border-b border-stone-800">
         <Link href="/" className="font-display text-xl font-bold text-white">
           Zen<span className="text-amber-400">vira</span>
-          <span className="ml-2 text-xs font-sans font-normal text-stone-400">Admin</span>
+          <span className="ml-2 text-xs font-sans font-normal text-stone-400">
+            {isSuperAdmin ? 'Super Admin' : 'Admin'}
+          </span>
         </Link>
       </div>
       <nav className="flex-1 p-4 space-y-1">
@@ -57,6 +66,27 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             {label}
           </Link>
         ))}
+        {isSuperAdmin && (
+          <>
+            <div className="pt-3 mt-3 border-t border-stone-800 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Super Admin
+            </div>
+            {SUPER_ADMIN_NAV.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setSidebarOpen(false)}
+                className={cn(
+                  'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                  'text-stone-400 hover:bg-stone-800 hover:text-white',
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </Link>
+            ))}
+          </>
+        )}
       </nav>
       <div className="p-4 border-t border-stone-800">
         <button
@@ -100,6 +130,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
               <span className="hidden md:block text-sm font-medium text-stone-700">
                 {user.firstName} {user.lastName}
               </span>
+              {isSuperAdmin && (
+                <Badge variant="warning" className="hidden md:inline-flex">Super Admin</Badge>
+              )}
             </div>
           </div>
         </header>

@@ -1,4 +1,4 @@
-export type Role = 'ADMIN' | 'GUEST';
+export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'GUEST';
 export type RoomType = 'STANDARD' | 'DELUXE' | 'SUITE' | 'PRESIDENTIAL';
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED';
 export type PaymentMethod = 'ONLINE' | 'ON_SITE';
@@ -22,6 +22,7 @@ export interface User {
   avatar?: string;
   role: Role;
   emailVerified: boolean;
+  isActive: boolean;
   createdAt: string;
 }
 

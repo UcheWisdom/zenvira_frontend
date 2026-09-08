@@ -25,7 +25,7 @@ export default function LoginPage() {
     try {
       await login(email, password);
       const { data: me } = await api.get('/auth/me');
-      router.push(me.role === 'ADMIN' ? '/admin/dashboard' : '/user/dashboard');
+      router.push(['ADMIN', 'SUPER_ADMIN'].includes(me.role) ? '/admin/dashboard' : '/user/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.message ?? 'Invalid credentials');
     } finally {
